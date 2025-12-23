@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Win My Heart 💖</title>
+
+<style>
+    body {
+        margin: 0;
+        font-family: 'Comic Sans MS', cursive;
+        background: linear-gradient(to right, #ffb6c1, #ffc0cb);
+        text-align: center;
+        color: #b30059;
+    }
+    .container {
+        padding: 40px;
+    }
+    h1 {
+        font-size: 40px;
+    }
+    .card {
+        background: white;
+        padding: 30px;
+        border-radius: 20px;
+        width: 60%;
+        margin: auto;
+        box-shadow: 0 0 20px rgba(0,0,0,0.2);
+    }
+    button {
+        padding: 12px 25px;
+        margin: 10px;
+        border: none;
+        border-radius: 30px;
+        font-size: 16px;
+        cursor: pointer;
+        background: #ff69b4;
+        color: white;
+    }
+    button:hover {
+        background: #ff1493;
+    }
+    #gameCanvas {
+        background: #ffe6f0;
+        display: none;
+        margin: auto;
+        border-radius: 15px;
+    }
+    .hidden {
+        display: none;
+    }
+    .music-btn {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        font-size: 14px;
+    }
+</style>
+</head>
+
+<body>
+
+<!-- 🎵 BACKGROUND MUSIC -->
+<audio id="bgMusic" loop>
+    <source src="love.mp3" type="audio/mpeg">
+</audio>
+
+<button class="music-btn" onclick="playMusic()">🔊 Music</button>
+
+<div class="container">
+
+    <!-- QUIZ -->
+    <div id="quiz" class="card">
+        <h1>💖 Love Quiz 💖</h1>
+        <h3 id="question"></h3>
+        <div id="options"></div>
+    </div>
+
+    <!-- GAME -->
+    <canvas id="gameCanvas" width="600" height="400"></canvas>
+
+    <!-- FINAL MESSAGE -->
+    <div id="final" class="card hidden">
+        <h1>🎉 Happy Birthday My Love 🎂</h1>
+        <p style="font-size:20px;">
+            You won the quiz 💕<br>
+            You caught my heart ❤️<br><br>
+            Which means…<br><br>
+            <b>You already own it 😘</b><br><br>
+            Thank you for being the cutest part of my life 🥰<br>
+            I love you MORE than cake 🎂❤️
+        </p>
+    </div>
+
+</div>
+
+<script>
+/* 🎵 MUSIC */
+function playMusic() {
+    const music = document.getElementById("bgMusic");
+    music.volume = 0.4;
+    music.play();
+}
+
+/* 💖 QUIZ GAME */
+const quizData = [
+    {
+        q: "Where did we first talk properly? 💬",
+        options: ["WhatsApp", "Instagram", "Some magical moment ✨"]
+    },
+    {
+        q: "What do I love most about you? ❤️",
+        options: ["Your smile", "Your attitude", "Everything 😍"]
+    },
+    {
+        q: "Our vibe together? 🎵",
+        options: ["Cute chaos", "Romantic silence", "Perfect mix 😌"]
+    }
+];
+
+let currentQ = 0;
+const questionEl = document.getElementById("question");
+const optionsEl = document.getElementById("options");
+const quizEl = document.getElementById("quiz");
+const canvas = document.getElementById("gameCanvas");
+
+function loadQuestion() {
+    questionEl.innerText = quizData[currentQ].q;
+    optionsEl.innerHTML = "";
+    quizData[currentQ].options.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.innerText = opt;
+        btn.onclick = nextQuestion;
+        optionsEl.appendChild(btn);
+    });
+}
+
+function nextQuestion() {
+    currentQ++;
+    if (currentQ < quizData.length) {
+        loadQuestion();
+    } else {
+        quizEl.style.display = "none";
+        canvas.style.display = "block";
+        playMusic();      // 🎵 starts automatically here
+        startGame();
+    }
+}
+
+loadQuestion();
+
+/* ❤️ LOVE CATCH GAME */
+const ctx = canvas.getContext("2d");
+let basket = { x: 250, y: 350, width: 100, height: 20 };
+let hearts = [];
+let score = 0;
+let time = 30;
+
+document.addEventListener("keydown", e => {
+    if (e.key === "ArrowLeft" && basket.x > 0) basket.x -= 30;
+    if (e.key === "ArrowRight" && basket.x < 500) basket.x += 30;
+});
+
+function startGame() {
+    const gameLoop = setInterval(() => {
+        ctx.clearRect(0,0,600,400);
+
+        ctx.fillStyle = "#ff1493";
+        ctx.fillRect(basket.x, basket.y, basket.width, basket.height);
+
+        if (Math.random() < 0.05) {
+            hearts.push({x: Math.random()*560, y: 0});
+        }
+
+        hearts.forEach(h => {
+            h.y += 4;
+            ctx.font = "28px Arial";
+            ctx.fillText("❤️", h.x, h.y);
+        });
+
+        hearts = hearts.filter(h => {
+            if (h.y > basket.y && h.x > basket.x && h.x < basket.x + basket.width) {
+                score += 10;
+                return false;
+            }
+            return h.y < 400;
+        });
+
+        ctx.fillStyle = "#b30059";
+        ctx.font = "18px Arial";
+        ctx.fillText("Score: " + score, 20, 30);
+        ctx.fillText("Time: " + time, 500, 30);
+
+    }, 30);
+
+    const timer = setInterval(() => {
+        time--;
+        if (time <= 0) {
+            clearInterval(gameLoop);
+            clearInterval(timer);
+            canvas.style.display = "none";
+            document.getElementById("final").classList.remove("hidden");
+        }
+    }, 1000);
+}
+</script>
+
+</body>
+</html>
